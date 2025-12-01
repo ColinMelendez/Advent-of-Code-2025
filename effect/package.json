@@ -1,0 +1,15 @@
+{
+  "name": "sql",
+  "type": "module",
+  "private": true,
+  "module": "index.ts",
+  "peerDependencies": {
+    "typescript": "^5"
+  },
+  "devDependencies": {
+    "@antfu/eslint-config": "^6.2.0",
+    "@types/bun": "latest",
+    "eslint": "^9.38.0",
+    "eslint-plugin-format": "^1.0.2"
+  }
+}
