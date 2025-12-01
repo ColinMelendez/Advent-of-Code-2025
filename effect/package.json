@@ -17,6 +17,8 @@
     "prepare": "effect-language-service patch"
   },
   "dependencies": {
+    "@effect/platform": "^0.93.6",
+    "@effect/platform-bun": "^0.86.0",
     "effect": "^3.19.8"
   }
 }

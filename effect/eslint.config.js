@@ -21,8 +21,8 @@ export default antfu({
     // I prefer to control when I omit "new" when throwing errors
     'unicorn/throw-new-error': 'off',
 
-    // make unused values warnings instead of errors for less visual noise while coding
-    'unused-imports/no-unused-vars': 'warn',
+    // turn off noisy unused checks; TS + compiler catch the important ones
+    'unused-imports/no-unused-vars': 'off',
 
     // allow for redeclarations to enable type and interface shadowing (useful for schemas)
     'ts/no-redeclare': 'off',
