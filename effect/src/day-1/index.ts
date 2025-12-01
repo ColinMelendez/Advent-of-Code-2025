@@ -1,14 +1,20 @@
 import { BunContext, BunRuntime } from '@effect/platform-bun'
 import * as FileSystem from '@effect/platform/FileSystem'
 import * as Path from '@effect/platform/Path'
-import * as Console from 'effect/Console'
 import * as Effect from 'effect/Effect'
+import * as Logger from 'effect/Logger'
 import * as Schema from 'effect/Schema'
-import * as Sink from 'effect/Sink'
 import * as Stream from 'effect/Stream'
 import { streamDecodeText } from '../../lib/stream-decode-text.ts'
 import { streamStringRepartition } from '../../lib/stream-string-repartition.ts'
-import { normModulo } from '../../lib/utils/modulo.ts'
+import { part1Decoder } from './part-1-decoder.ts'
+import { part2Decoder } from './part-2-decoder.ts'
+
+const INPUT_FILE = 'input.txt'
+const INPUT_ENCODING = 'utf-8'
+const INPUT_SEPARATOR = '\n'
+const STREAM_COUNT = 2
+const BROADCAST_BUFFER = 1
 
 const turnSchema = Schema.TemplateLiteralParser(
   Schema.Literal('L', 'R'),
@@ -18,69 +24,28 @@ const turnSchema = Schema.TemplateLiteralParser(
 const program = Effect.gen(function* () {
   const fs = yield* FileSystem.FileSystem
   const path = yield* Path.Path
-  yield* fs.stream(path.join(import.meta.dirname, 'input.txt')).pipe(
-    streamDecodeText('utf-8'),
-    streamStringRepartition('\n'),
+  return yield* fs.stream(path.join(import.meta.dirname, INPUT_FILE)).pipe(
+    streamDecodeText(INPUT_ENCODING),
+    streamStringRepartition(INPUT_SEPARATOR),
     Stream.filter((a) => a !== ''),
-    Stream.tapSink(Sink.count.pipe(Sink.map((a) => console.log(a)))),
     Stream.mapEffect((a) => Schema.decodeUnknown(turnSchema)(a)),
-    Stream.broadcast(2, 1),
-    Effect.flatMap(([inStream1, inStream2]) => Effect.gen(function* () {
-      const resultStreamPart1 = inStream1.pipe(Stream.runFold(
-        { position: 50, count: 0 },
-        (acc, [direction, distance]) => {
-          switch (direction) {
-            case 'R': {
-              const position = normModulo(acc.position + distance, 100)
-              const count = (position === 0 ? 1 : 0) + acc.count
-              return { position, count }
-            }
-            case 'L': {
-              const position = normModulo(acc.position - distance, 100)
-              const count = (position === 0 ? 1 : 0) + acc.count
-              return { position, count }
-            }
-          }
-        },
-      ),
-      )
-
-      const resultStreamPart2 = inStream2.pipe(Stream.runFold(
-        { position: 50, count: 0 },
-        (acc, [direction, distance]) => {
-          switch (direction) {
-            case 'R': {
-              const position = normModulo(acc.position + distance, 100)
-              // First crossing is the remaining ticks to reach 0; then every +100.
-              const firstCross = acc.position === 0 ? 100 : 100 - acc.position
-              const wrapCount = distance < firstCross
-                ? 0
-                : 1 + Math.floor((distance - firstCross) / 100)
-              return { position, count: acc.count + wrapCount }
-            }
-            case 'L': {
-              const position = normModulo(acc.position - distance, 100)
-              // First crossing is at `acc.position` ticks (unless already at 0, then 100), then every +100.
-              const firstCross = acc.position === 0 ? 100 : acc.position
-              const wrapCount = distance < firstCross
-                ? 0
-                : 1 + Math.floor((distance - firstCross) / 100)
-              return { position, count: acc.count + wrapCount }
-            }
-          }
-        },
-      ),
-      )
-
-      return yield* Effect.all({
-        resultPart1: resultStreamPart1,
-        resultPart2: resultStreamPart2,
-      }, { concurrency: 2 })
-    }),
-    ),
+    Stream.broadcast(STREAM_COUNT, BROADCAST_BUFFER),
+    Effect.flatMap(([stream1, stream2]) => Effect.all({
+      part1Result: part1Decoder(stream1),
+      part2Result: part2Decoder(stream2),
+    }, { concurrency: STREAM_COUNT })),
     Effect.scoped,
-    Effect.tap((results) => Console.log(`resultPart1: ${results.resultPart1.count}, resultPart2: ${results.resultPart2.count}`)),
   )
 })
 
-BunRuntime.runMain(program.pipe(Effect.provide(BunContext.layer)))
+BunRuntime.runMain(program.pipe(
+  Effect.tap(Effect.logInfo),
+  Effect.catchTags({
+    BadArgument: (e) => Effect.logError(`Bad argument:\n${e.message}`),
+    ParseError: (e) => Effect.logError(`Parse error:\n${e.message}`),
+    SystemError: (e) => Effect.logError(`System error:\n${e.message}`),
+  }),
+  Effect.ensureErrorType<never>(),
+  Effect.provide(BunContext.layer),
+  Effect.provide(Logger.pretty),
+))
