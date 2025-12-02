@@ -8,22 +8,22 @@ export const part1Decoder = <E, R>(
     stream,
     0,
     (acc, { lower, upper }) => {
-      const base = String(lower)
-      const oddLength = base.length % 2 === 1
-      let firstHalf: string = '0'
+      const lowerString = String(lower)
+      const oddLength = lowerString.length % 2 === 1
+      let baseSequence: string = '0'
       if (oddLength) {
-        firstHalf = '1'.padEnd(Math.floor(base.length / 2) + 1, '0')
+        baseSequence = '1'.padEnd(Math.floor(lowerString.length / 2) + 1, '0')
       }
       else {
-        firstHalf = base.slice(0, Math.floor(base.length / 2))
+        baseSequence = lowerString.slice(0, Math.floor(lowerString.length / 2))
       }
-      let nextPossibleSequence = Number(firstHalf + firstHalf)
+      let nextPossibleSequence = Number(baseSequence + baseSequence)
       while (nextPossibleSequence <= upper) {
         if (nextPossibleSequence >= lower) {
           acc += nextPossibleSequence
         }
-        firstHalf = String(Number(firstHalf) + 1)
-        nextPossibleSequence = Number(firstHalf + firstHalf)
+        baseSequence = String(Number(baseSequence) + 1)
+        nextPossibleSequence = Number(baseSequence + baseSequence)
       }
       return acc
     },
