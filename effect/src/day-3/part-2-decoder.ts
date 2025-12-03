@@ -2,7 +2,7 @@ import type * as Effect from 'effect/Effect'
 import * as Stream from 'effect/Stream'
 
 /**
- * Part 1 general strategy: forming the largest number from twelve digits in the array joined left-to-right.
+ * Part 2 general strategy: forming the largest number from twelve digits in the array joined left-to-right.
  * This is not fundamentally different from part 1, and there's no reason that we can't just extend the logic
  * to include 12 cases in the loop and twelve after the loop. It's finite, who cares? That might even be the
  * most computationally efficient (O(m*n)). But let's see if there isn't a more elegant abstraction.
