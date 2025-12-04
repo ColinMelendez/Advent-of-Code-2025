@@ -10,7 +10,7 @@ import * as Stream from 'effect/Stream'
 import { streamDecodeText } from '../../lib/stream-decode-text.ts'
 import { streamStringRepartition } from '../../lib/stream-string-repartition.ts'
 import { part1Decoder } from './part-1-decoder.ts'
-// import { part2Decoder } from './part-2-decoder.ts'
+import { part2Decoder } from './part-2-decoder.ts'
 
 const INPUT_FILE = 'input.txt'
 const INPUT_ENCODING = 'utf-8'
@@ -42,7 +42,12 @@ const program = Effect.gen(function* () {
     streamStringRepartition(INPUT_SEPARATOR),
     Stream.filter((a) => a !== ''),
     Stream.mapEffect((a) => Schema.decodeUnknown(LineSchema)(a)),
-    part1Decoder,
+    Stream.broadcast(STREAM_COUNT, BROADCAST_BUFFER),
+    Effect.flatMap(([stream1, stream2]) => Effect.all({
+      part1Result: part1Decoder(stream1),
+      part2Result: part2Decoder(stream2),
+    }, { concurrency: STREAM_COUNT })),
+    Effect.scoped,
   )
 })
 
