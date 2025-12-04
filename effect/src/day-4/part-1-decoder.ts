@@ -19,6 +19,9 @@ const getSurroundingRolls = (warehouseLayout: (readonly ('.' | '@')[])[], x: num
         spaces.push(warehouseLayout.at(i)?.at(j) ?? '.')
         continue
       }
+      else {
+        spaces.push('.')
+      }
     }
   }
   return spaces
@@ -33,7 +36,7 @@ export const part1Decoder = <E, R>(
     )
 
     const accessibleRolls = warehouseLayout.flatMap((row, x) => row.map((space, y) =>
-      space === '@' && getSurroundingRolls(warehouseLayout, x, y).length < 4
+      space === '@' && getSurroundingRolls(warehouseLayout, x, y).filter((roll) => roll === '@').length < 4
         ? 'x'
         : space,
     )).reduce((total, roll) => total + (roll === 'x' ? 1 : 0), 0)
