@@ -4,10 +4,9 @@ import * as Predicate from 'effect/Predicate'
 import * as Stream from 'effect/Stream'
 
 /**
- * Part 1 general strategy: very straightforward. flat map the warehouse layout, converting each space that is
- * an accessible '@' entry to an 'x', then count the number of 'x' entries. A utility to encapsulate the logic
- * for getting the surrounding spaces would also probably be a good abstraction to have.
- *
+ * Part 1 general strategy: how many of the given numbers fall into any of the given ranges?
+ * Collect the input stream of numbers and ranges into a list of ranges, and a list of numbers.
+ * Then, for each number, iterate through the list of ranges and check if the number falls within any of them.
  */
 
 export const part1Decoder = <E, R>(
@@ -35,5 +34,4 @@ export const part1Decoder = <E, R>(
         return outerTotal
       }, 0),
     ),
-    // Effect.map((_) => 0),
   )
