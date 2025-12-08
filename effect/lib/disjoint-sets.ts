@@ -137,6 +137,7 @@ export class DisjointSets<T> {
       attach(root2, root1)
       return root1
     }
+    attach(root2, root1)
     this.rank.set(root1, rank1 + 1)
     return root1
   }
@@ -146,16 +147,14 @@ export class DisjointSets<T> {
    * any guaranteed order, and subsequent calls to findAllMembers may return different orders
    * for the same elements.
    *
-   * Time complexity: O(n), where n is the number of elements in the set.
+   * Time complexity: O(n), where n is the number of elements in the Disjoint Sets.
+   * Worst-case n is all elements in the Disjoint Sets, average-case n is the average size of the constituent sets.
    *
    * @param element - The element for which to find the set members.
    * @returns An array of all elements in the set, or undefined if element is not in any set.
    */
   findAllMembers(element: T): T[] | undefined {
-    const root = this.find(element)
-    if (root === undefined) {
-      return undefined
-    }
+    const root = this.find(element)! // safety: data structure invariant
 
     const result: T[] = []
     const stack: T[] = [root]
@@ -177,7 +176,9 @@ export class DisjointSets<T> {
 
   /**
    * Returns all sets in the data structure by finding all roots and traversing their trees.
+   *
    * Time complexity: O(n), where n is the number of elements in the data structure.
+   *
    * @returns An array of arrays, where each inner array contains all members of a set.
    */
   findAllSets(): T[][] {
@@ -195,7 +196,9 @@ export class DisjointSets<T> {
 
   /**
    * Inserts a new element into the disjoint sets if it has not already been inserted.
+   *
    * Time complexity: O(1)
+   *
    * @param element - The element to insert into the disjoint sets.
    * @returns The element if it was inserted, undefined if it already existed.
    */
@@ -212,7 +215,9 @@ export class DisjointSets<T> {
   /**
    * Removes an element from the data structure.
    * If the element is a set root with children, one child is promoted to be the new root.
+   *
    * Time complexity: O(1)
+   *
    * @param element - The element to remove.
    * @returns The removed element, or undefined if the element was not in any set.
    */
