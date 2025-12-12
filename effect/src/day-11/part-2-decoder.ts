@@ -1,3 +1,4 @@
+import type { AdjacencyListLineSchema } from './schema.ts'
 import * as Effect from 'effect/Effect'
 import * as Stream from 'effect/Stream'
 
@@ -24,7 +25,7 @@ const TARGET_1 = 'dac'
 const TARGET_2 = 'fft'
 
 export const part2Decoder = <E, R>(
-  stream: Stream.Stream<{ node: string, connections: readonly string[] }, E, R>,
+  stream: Stream.Stream<typeof AdjacencyListLineSchema.Type, E, R>,
 ): Effect.Effect<number, E, R> =>
   Stream.runFold(
     stream,
