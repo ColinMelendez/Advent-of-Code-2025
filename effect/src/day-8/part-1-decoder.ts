@@ -6,7 +6,7 @@ import { DisjointSets } from '../../lib/disjoint-sets.ts'
 
 /**
  * Part 1 general strategy: finding the product of the largest 3 circuits formed by the shortest 1000 connections.
- * This problem is is rather frustrating. It seems that the best solution has to be O(n^2): Iterating
+ * This problem is rather frustrating. It seems that the best solution has to be O(n^2): Iterating
  * over all coordinates for each coordinate to find the minimum distance pair for each one. the grouping
  * can be achieved by just just storing each pair in a set that contains it's pair.
  *
