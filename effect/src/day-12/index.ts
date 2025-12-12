@@ -8,69 +8,11 @@ import * as Stream from 'effect/Stream'
 import { streamDecodeText } from '../../lib/stream-decode-text.ts'
 import { streamStringRepartition } from '../../lib/stream-string-repartition.ts'
 import { part1Decoder } from './part-1-decoder.ts'
+import { InputSchema } from './schema.ts'
 
 const INPUT_FILE = 'input.txt'
 const INPUT_ENCODING = 'utf-8'
 const INPUT_SEPARATOR = '\n\n'
-
-const InputSchema = Schema.Union(
-  Schema.TemplateLiteralParser(
-    Schema.NumberFromString,
-    ':\n',
-    Schema.String,
-    '\n',
-    Schema.String,
-    '\n',
-    Schema.String,
-  ).pipe(
-    Schema.transform(
-      Schema.TaggedStruct('shape', {
-        index: Schema.Number,
-        shape: Schema.Array(Schema.String),
-      }),
-      {
-        decode: ([index, _, line1, __, line2, ___, line3]) => ({
-          _tag: 'shape' as const,
-          index,
-          shape: [line1, line2, line3],
-        }),
-        encode: (_) => '',
-        strict: false,
-      },
-    ),
-  ),
-  Schema.String.pipe(
-    Schema.transform(
-      Schema.TaggedStruct('layouts', {
-        layouts: Schema.Array(Schema.Struct({
-          width: Schema.Number,
-          length: Schema.Number,
-          shapeCounts: Schema.Array(Schema.Number),
-        })),
-      }),
-      {
-        decode: (input) => {
-          const lines = input.split('\n')
-          const layouts = lines.map((line) => {
-            const [size, ...shapeCounts] = line.split(' ') ?? [0]
-            const [width, length] = size?.slice(0, -1).split('x').map(Number) ?? [0, 0]
-            return {
-              width: width ?? 0,
-              length: length ?? 0,
-              shapeCounts: shapeCounts?.map(Number) ?? [],
-            }
-          })
-          return {
-            _tag: 'layouts' as const,
-            layouts,
-          }
-        },
-        encode: (_) => '',
-        strict: false,
-      },
-    ),
-  ),
-)
 
 const program = Effect.gen(function* () {
   const fs = yield* FileSystem.FileSystem
