@@ -2,6 +2,7 @@ import { BunContext, BunRuntime } from '@effect/platform-bun'
 import * as FileSystem from '@effect/platform/FileSystem'
 import * as Path from '@effect/platform/Path'
 import * as Effect from 'effect/Effect'
+import { pipe } from 'effect/Function'
 import * as Logger from 'effect/Logger'
 import * as ParseResult from 'effect/ParseResult'
 import * as Schema from 'effect/Schema'
@@ -21,11 +22,9 @@ const bankSchema = Schema.String.pipe(
   Schema.transformOrFail(
     Schema.Array(Schema.Number),
     {
-      decode: (numbers, _, ast) => Effect.gen(function* () {
-        const digits = yield* Effect.all(numbers.split('').map((number) =>
-          Schema.decodeUnknown(Schema.NumberFromString)(number)))
-        return digits
-      }).pipe(
+      decode: (numbers, _, ast) => pipe(
+        numbers.split('').map((number) => Schema.decodeUnknown(Schema.NumberFromString)(number)),
+        Effect.all,
         Effect.mapError((e) => new ParseResult.Type(ast, numbers, e.message)),
       ),
       encode: (numbers) => ParseResult.succeed(numbers.join('')),
