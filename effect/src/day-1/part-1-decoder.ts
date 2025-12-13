@@ -1,4 +1,5 @@
 import type * as Effect from 'effect/Effect'
+import type { Turn } from './schema.ts'
 import * as Stream from 'effect/Stream'
 import { modulo } from '../../lib/utils/modulo.ts'
 
@@ -6,7 +7,7 @@ const DIAL_SIZE = 100
 const STARTING_POSITION = 50
 
 export const part1Decoder = <E, R>(
-  stream: Stream.Stream<readonly ['R' | 'L', number], E, R>,
+  stream: Stream.Stream<Turn, E, R>,
 ): Effect.Effect<{ position: number, count: number }, E, R> =>
   Stream.runFold(
     stream,

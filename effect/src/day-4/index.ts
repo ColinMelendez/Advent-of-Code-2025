@@ -2,37 +2,20 @@ import { BunContext, BunRuntime } from '@effect/platform-bun'
 import * as FileSystem from '@effect/platform/FileSystem'
 import * as Path from '@effect/platform/Path'
 import * as Effect from 'effect/Effect'
-import { pipe } from 'effect/Function'
 import * as Logger from 'effect/Logger'
-import * as ParseResult from 'effect/ParseResult'
 import * as Schema from 'effect/Schema'
 import * as Stream from 'effect/Stream'
 import { streamDecodeText } from '../../lib/stream-decode-text.ts'
 import { streamStringRepartition } from '../../lib/stream-string-repartition.ts'
 import { part1Decoder } from './part-1-decoder.ts'
 import { part2Decoder } from './part-2-decoder.ts'
+import { LineSchema } from './schema.ts'
 
 const INPUT_FILE = 'input.txt'
 const INPUT_ENCODING = 'utf-8'
 const INPUT_SEPARATOR = '\n'
 const STREAM_COUNT = 2
 const BROADCAST_BUFFER = 1
-
-const LineSchema = Schema.String.pipe(
-  Schema.transformOrFail(
-    Schema.Array(Schema.Literal('.', '@')),
-    {
-      decode: (lineString, _, ast) => pipe(
-        lineString.split('').map((char) => Schema.decodeUnknown(Schema.Literal('.', '@'))(char)),
-        Effect.all,
-        (_) => _,
-        Effect.mapError((e) => new ParseResult.Type(ast, lineString, e.message)),
-      ),
-      encode: (line) => ParseResult.succeed(line.join('')),
-      strict: false,
-    },
-  ),
-)
 
 const program = Effect.gen(function* () {
   const fs = yield* FileSystem.FileSystem

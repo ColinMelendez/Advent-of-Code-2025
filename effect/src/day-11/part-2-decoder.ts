@@ -1,4 +1,4 @@
-import type { AdjacencyListLineSchema } from './schema.ts'
+import type { AdjacencyListLine, Connections, Node } from './schema.ts'
 import * as Effect from 'effect/Effect'
 import * as Stream from 'effect/Stream'
 
@@ -25,11 +25,11 @@ const TARGET_1 = 'dac'
 const TARGET_2 = 'fft'
 
 export const part2Decoder = <E, R>(
-  stream: Stream.Stream<typeof AdjacencyListLineSchema.Type, E, R>,
+  stream: Stream.Stream<AdjacencyListLine, E, R>,
 ): Effect.Effect<number, E, R> =>
   Stream.runFold(
     stream,
-    new Map<string, readonly string[]>(),
+    new Map<Node, Connections>(),
     (acc, { node, connections }) => {
       acc.set(node, connections)
       return acc
@@ -39,7 +39,7 @@ export const part2Decoder = <E, R>(
       // Memo: "node-bitmask" count of valid paths from here
       const memo = new Map<string, number>()
 
-      const countPaths = (node: string, targetMask: number): number => {
+      const countPaths = (node: Node, targetMask: number): number => {
         // Update mask if at a target node
         let newMask = targetMask
         if (node === TARGET_1)

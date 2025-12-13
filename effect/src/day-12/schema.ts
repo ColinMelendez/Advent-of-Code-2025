@@ -62,3 +62,7 @@ export const InputSchema = Schema.Union(
   ShapeSchema,
   LayoutSchema,
 )
+
+export type Input = typeof InputSchema.Type
+export type Shape = typeof ShapeSchema.Type
+export type Layout = typeof LayoutSchema.Type

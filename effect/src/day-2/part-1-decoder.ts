@@ -1,8 +1,9 @@
 import type * as Effect from 'effect/Effect'
+import type { Range } from './schema.ts'
 import * as Stream from 'effect/Stream'
 
 export const part1Decoder = <E, R>(
-  stream: Stream.Stream<{ readonly lower: number, readonly upper: number }, E, R>,
+  stream: Stream.Stream<Range, E, R>,
 ): Effect.Effect<number, E, R> =>
   Stream.runFold(
     stream,

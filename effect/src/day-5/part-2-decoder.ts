@@ -1,3 +1,4 @@
+import type { Line } from './schema.ts'
 import { Match, Order, Predicate } from 'effect'
 import * as Array from 'effect/Array'
 import * as Effect from 'effect/Effect'
@@ -41,13 +42,13 @@ const mergeIntervals = (intervals: { low: number, high: number }[]): { low: numb
 }
 
 export const part2Decoder = <E, R>(
-  stream: Stream.Stream<readonly [number, '-', number] | number, E, R>,
+  stream: Stream.Stream<Line, E, R>,
 ): Effect.Effect<number, E, R> =>
   Stream.runFold(
     stream,
     { ranges: Array.empty<{ low: number, high: number }>(), numbers: Array.empty<number>() },
     (acc, element) => {
-      Match.type<readonly [number, '-', number] | number>().pipe(
+      Match.type<Line>().pipe(
         Match.when(Predicate.isNumber, (number) => acc.numbers.push(number)),
         Match.when([Predicate.isNumber, Match.any, Predicate.isNumber], ([low, _, high]) => acc.ranges.push({ low, high })),
         Match.exhaustive,

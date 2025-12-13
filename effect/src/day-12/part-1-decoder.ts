@@ -1,4 +1,4 @@
-import type { InputSchema, LayoutSchema, ShapeSchema } from './schema.ts'
+import type { Input, Layout, Shape } from './schema.ts'
 import * as Array from 'effect/Array'
 import * as Effect from 'effect/Effect'
 import * as Match from 'effect/Match'
@@ -15,13 +15,13 @@ import * as Stream from 'effect/Stream'
  */
 
 export const part1Decoder = <E, R>(
-  stream: Stream.Stream<typeof InputSchema.Type, E, R>,
+  stream: Stream.Stream<Input, E, R>,
 ): Effect.Effect<number, E, R> =>
   Stream.runFold(
     stream,
-    { shapes: Array.empty<typeof ShapeSchema.Type>(), layouts: Array.empty<typeof LayoutSchema.Type['layouts'][number]>() },
+    { shapes: Array.empty<Shape>(), layouts: Array.empty<Layout['layouts'][number]>() },
     (acc, ParsedInputs) => {
-      Match.type<typeof ShapeSchema.Type | typeof LayoutSchema.Type>().pipe(
+      Match.type<Shape | Layout>().pipe(
         Match.tag('shape', (shape) => acc.shapes.push(shape)),
         Match.tag('layouts', (layouts) => acc.layouts.push(...layouts.layouts)),
         Match.exhaustive,

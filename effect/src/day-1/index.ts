@@ -9,17 +9,13 @@ import { streamDecodeText } from '../../lib/stream-decode-text.ts'
 import { streamStringRepartition } from '../../lib/stream-string-repartition.ts'
 import { part1Decoder } from './part-1-decoder.ts'
 import { part2Decoder } from './part-2-decoder.ts'
+import { TurnSchema } from './schema.ts'
 
 const INPUT_FILE = 'input.txt'
 const INPUT_ENCODING = 'utf-8'
 const INPUT_SEPARATOR = '\n'
 const STREAM_COUNT = 2
 const BROADCAST_BUFFER = 1
-
-const turnSchema = Schema.TemplateLiteralParser(
-  Schema.Literal('L', 'R'),
-  Schema.NumberFromString,
-)
 
 const program = Effect.gen(function* () {
   const fs = yield* FileSystem.FileSystem
@@ -28,7 +24,7 @@ const program = Effect.gen(function* () {
     streamDecodeText(INPUT_ENCODING),
     streamStringRepartition(INPUT_SEPARATOR),
     Stream.filter((a) => a !== ''),
-    Stream.mapEffect((a) => Schema.decodeUnknown(turnSchema)(a)),
+    Stream.mapEffect((a) => Schema.decodeUnknown(TurnSchema)(a)),
     Stream.broadcast(STREAM_COUNT, BROADCAST_BUFFER),
     Effect.flatMap(([stream1, stream2]) => Effect.all({
       part1Result: part1Decoder(stream1),

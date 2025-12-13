@@ -1,3 +1,4 @@
+import type { Line } from './schema.ts'
 import * as Effect from 'effect/Effect'
 import * as Match from 'effect/Match'
 import * as Predicate from 'effect/Predicate'
@@ -10,13 +11,13 @@ import * as Stream from 'effect/Stream'
  */
 
 export const part1Decoder = <E, R>(
-  stream: Stream.Stream<readonly [number, '-', number] | number, E, R>,
+  stream: Stream.Stream<Line, E, R>,
 ): Effect.Effect<number, E, R> =>
   Stream.runFold(
     stream,
     { ranges: new Array<{ low: number, high: number }>(), numbers: new Array<number>() },
     (acc, element) => {
-      Match.type<readonly [number, '-', number] | number>().pipe(
+      Match.type<Line>().pipe(
         Match.when(Predicate.isNumber, (number) => acc.numbers.push(number)),
         Match.when([Predicate.isNumber, Match.any, Predicate.isNumber], ([low, _, high]) => acc.ranges.push({ low, high })),
         Match.exhaustive,

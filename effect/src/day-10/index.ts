@@ -9,49 +9,13 @@ import { streamDecodeText } from '../../lib/stream-decode-text.ts'
 import { streamStringRepartition } from '../../lib/stream-string-repartition.ts'
 import { part1Decoder } from './part-1-decoder.ts'
 import { part2Decoder } from './part-2-decoder.ts'
+import { LineSchema } from './schema.ts'
 
 const INPUT_FILE = 'input.txt'
 const INPUT_ENCODING = 'utf-8'
 const INPUT_SEPARATOR = '\n'
 const STREAM_COUNT = 2
 const BROADCAST_BUFFER = 1
-
-const LineSchema = Schema.TemplateLiteralParser(
-  '[',
-  Schema.String,
-  '] ',
-  Schema.String,
-  ' {',
-  Schema.String,
-  '}',
-).pipe(
-  Schema.transform(
-    Schema.Struct({
-      targetState: Schema.String,
-      buttons: Schema.Array(Schema.Array(Schema.Number)),
-      joltages: Schema.Array(Schema.Number),
-    }),
-    {
-      decode: ([_, targetState, __, buttonsString, ___, joltagesString]) => ({
-        targetState,
-        buttons: buttonsString.split(' ').map((buttonString) =>
-          buttonString.slice(1, -1).split(',').map(Number),
-        ),
-        joltages: joltagesString.split(',').map(Number),
-      }),
-      encode: ({ targetState, buttons, joltages }) => [
-        '[',
-        targetState,
-        '] ',
-        buttons.map((button) => `(${button.join(',')})`).join(' '),
-        ' {',
-        joltages.join(','),
-        '}',
-      ],
-      strict: true,
-    },
-  ),
-)
 
 const program = Effect.gen(function* () {
   const fs = yield* FileSystem.FileSystem

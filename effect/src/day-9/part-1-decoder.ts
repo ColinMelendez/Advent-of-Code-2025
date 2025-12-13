@@ -1,3 +1,4 @@
+import type { Point } from './schema.ts'
 import * as Array from 'effect/Array'
 import * as Effect from 'effect/Effect'
 import * as Order from 'effect/Order'
@@ -9,16 +10,16 @@ import * as Stream from 'effect/Stream'
  * and use it to sort all pairs of points, then just take the largest one.
  */
 
-const areaEnclosing = (a: readonly [number, number], b: readonly [number, number]): number => {
+const areaEnclosing = (a: Point, b: Point): number => {
   return (Math.abs((a[0] - b[0])) + 1) * (Math.abs((a[1] - b[1])) + 1)
 }
 
 export const part1Decoder = <E, R>(
-  stream: Stream.Stream<readonly [number, number], E, R>,
+  stream: Stream.Stream<Point, E, R>,
 ): Effect.Effect<number, E, R> =>
   Stream.runFold(
     stream,
-    Array.empty<readonly [number, number]>(),
+    Array.empty<Point>(),
     (acc, point) => {
       return Array.append(acc, point)
     },

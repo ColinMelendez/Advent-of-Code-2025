@@ -9,34 +9,13 @@ import { streamDecodeText } from '../../lib/stream-decode-text.ts'
 import { streamStringRepartition } from '../../lib/stream-string-repartition.ts'
 import { part1Decoder } from './part-1-decoder.ts'
 import { part2Decoder } from './part-2-decoder.ts'
-// import { part2Decoder } from './part-2-decoder.ts'
+import { RangeSchema } from './schema.ts'
 
 const INPUT_FILE = 'input.txt'
 const INPUT_ENCODING = 'utf-8'
 const INPUT_SEPARATOR = ','
 const STREAM_COUNT = 2
 const BROADCAST_BUFFER = 1
-
-const rangeSchema = Schema.TemplateLiteralParser(
-  Schema.NumberFromString,
-  Schema.Literal('-'),
-  Schema.NumberFromString,
-).pipe(
-  Schema.transform(
-    Schema.Struct({
-      lower: Schema.Number,
-      upper: Schema.Number,
-    }),
-    {
-      decode: ([lower, _, upper]) => ({ lower, upper }),
-      encode: ({ lower, upper }) => [lower, '-', upper],
-    },
-  ),
-  Schema.filter(({ lower, upper }) => upper < lower
-    ? `Upper range ${upper} was less than lower range ${lower}`
-    : true,
-  ),
-)
 
 const program = Effect.gen(function* () {
   const fs = yield* FileSystem.FileSystem
@@ -45,7 +24,7 @@ const program = Effect.gen(function* () {
     streamDecodeText(INPUT_ENCODING),
     streamStringRepartition(INPUT_SEPARATOR),
     Stream.filter((a) => a !== ''),
-    Stream.mapEffect((a) => Schema.decodeUnknown(rangeSchema)(a)),
+    Stream.mapEffect((a) => Schema.decodeUnknown(RangeSchema)(a)),
     Stream.broadcast(STREAM_COUNT, BROADCAST_BUFFER),
     Effect.flatMap(([stream1, stream2]) => Effect.all({
       part1Result: part1Decoder(stream1),

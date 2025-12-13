@@ -1,3 +1,4 @@
+import type { Buttons, Line, ToggleState } from './schema.ts'
 import * as Array from 'effect/Array'
 import * as Effect from 'effect/Effect'
 import * as Stream from 'effect/Stream'
@@ -8,7 +9,7 @@ import * as Stream from 'effect/Stream'
  * presses (nodes and edges). We can use a Set to keep track of visited states to avoid cycles.
  */
 
-const applyButton = (state: string, button: readonly number[]): string => {
+const applyButton = (state: ToggleState, button: Buttons): ToggleState => {
   button.forEach((index) => {
     state = `${state.slice(0, index)}${state[index] === '.' ? '#' : '.'}${state.slice(index + 1)}`
   })
@@ -16,18 +17,14 @@ const applyButton = (state: string, button: readonly number[]): string => {
 }
 
 export const part1Decoder = <E, R>(
-  stream: Stream.Stream<{
-    targetState: string
-    buttons: readonly (readonly number[])[]
-    joltages: readonly number[]
-  }, E, R>,
+  stream: Stream.Stream<Line, E, R>,
 ): Effect.Effect<number, E, R> =>
   Stream.runFold(
     stream,
     Array.empty<number>(),
     (counts, { targetState, buttons }) => {
-      const visited = new Set<string>()
-      const queue = Array.empty<({ state: string, count: number })>()
+      const visited = new Set<ToggleState>()
+      const queue = Array.empty<({ state: ToggleState, count: number })>()
       queue.push({ state: '.'.repeat(targetState.length), count: 0 })
       while (queue.length > 0) {
         const { state, count } = queue.shift()!

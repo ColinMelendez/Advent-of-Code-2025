@@ -1,3 +1,4 @@
+import type { Coordinate } from './schema.ts'
 import * as Array from 'effect/Array'
 import * as Effect from 'effect/Effect'
 import * as Order from 'effect/Order'
@@ -22,16 +23,16 @@ import { DisjointSets } from '../../lib/disjoint-sets.ts'
 /**
  * Calculate the absolute value of the distance between two coordinates.
  */
-const distanceBetween = (a: readonly [number, number, number], b: readonly [number, number, number]): number => {
+const distanceBetween = (a: Coordinate, b: Coordinate): number => {
   return Math.sqrt((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2)
 }
 
 export const part1Decoder = <E, R>(
-  stream: Stream.Stream<readonly [number, number, number], E, R>,
+  stream: Stream.Stream<Coordinate, E, R>,
 ): Effect.Effect<number, E, R> =>
   Stream.runFold(
     stream,
-    Array.empty<readonly [number, number, number]>(),
+    Array.empty<Coordinate>(),
     (acc, line) => {
       return Array.append(acc, line)
     },
@@ -40,7 +41,7 @@ export const part1Decoder = <E, R>(
       const disjointSets = new DisjointSets(coordinates)
 
       // compute all pairwise distances
-      const allPairs: Array<[readonly [number, number, number], readonly [number, number, number]]> = []
+      const allPairs: Array<[Coordinate, Coordinate]> = []
       for (let i = 0; i < coordinates.length; i++) {
         for (let j = i + 1; j < coordinates.length; j++) {
           allPairs.push([coordinates[i]!, coordinates[j]!])

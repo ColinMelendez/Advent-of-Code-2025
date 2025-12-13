@@ -3,7 +3,8 @@ import * as Effect from 'effect/Effect'
 import * as Stream from 'effect/Stream'
 
 /**
- * Part 1 general strategy: break the lines into columns, and then perform the operations on the columns.
+ * Part 1 general strategy: getting the product or sum of each stack of numbers.
+ * Break the lines into columns, and then perform the operations on the columns.
  * This one is very simple.
  */
 

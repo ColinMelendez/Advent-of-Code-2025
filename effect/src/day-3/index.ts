@@ -2,36 +2,20 @@ import { BunContext, BunRuntime } from '@effect/platform-bun'
 import * as FileSystem from '@effect/platform/FileSystem'
 import * as Path from '@effect/platform/Path'
 import * as Effect from 'effect/Effect'
-import { pipe } from 'effect/Function'
 import * as Logger from 'effect/Logger'
-import * as ParseResult from 'effect/ParseResult'
 import * as Schema from 'effect/Schema'
 import * as Stream from 'effect/Stream'
 import { streamDecodeText } from '../../lib/stream-decode-text.ts'
 import { streamStringRepartition } from '../../lib/stream-string-repartition.ts'
 import { part1Decoder } from './part-1-decoder.ts'
 import { part2Decoder } from './part-2-decoder.ts'
+import { BankSchema } from './schema.ts'
 
 const INPUT_FILE = 'input.txt'
 const INPUT_ENCODING = 'utf-8'
 const INPUT_SEPARATOR = '\n'
 const STREAM_COUNT = 2
 const BROADCAST_BUFFER = 1
-
-const bankSchema = Schema.String.pipe(
-  Schema.transformOrFail(
-    Schema.Array(Schema.Number),
-    {
-      decode: (numbers, _, ast) => pipe(
-        numbers.split('').map((number) => Schema.decodeUnknown(Schema.NumberFromString)(number)),
-        Effect.all,
-        Effect.mapError((e) => new ParseResult.Type(ast, numbers, e.message)),
-      ),
-      encode: (numbers) => ParseResult.succeed(numbers.join('')),
-      strict: false,
-    },
-  ),
-)
 
 const program = Effect.gen(function* () {
   const fs = yield* FileSystem.FileSystem
@@ -40,7 +24,7 @@ const program = Effect.gen(function* () {
     streamDecodeText(INPUT_ENCODING),
     streamStringRepartition(INPUT_SEPARATOR),
     Stream.filter((a) => a !== ''),
-    Stream.mapEffect((a) => Schema.decodeUnknown(bankSchema)(a)),
+    Stream.mapEffect((a) => Schema.decodeUnknown(BankSchema)(a)),
     Stream.broadcast(STREAM_COUNT, BROADCAST_BUFFER),
     Effect.flatMap(([stream1, stream2]) => Effect.all({
       part1Result: part1Decoder(stream1),

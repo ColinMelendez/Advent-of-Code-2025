@@ -1,3 +1,4 @@
+import type { Buttons, Joltage, Line } from './schema.ts'
 import * as Array from 'effect/Array'
 import * as Effect from 'effect/Effect'
 import * as Stream from 'effect/Stream'
@@ -39,12 +40,12 @@ const INFINITY = Number.MAX_SAFE_INTEGER
  * Returns an array of button index arrays.
  */
 const findAllButtonSubsets = (
-  buttons: readonly (readonly number[])[],
-  targetParity: readonly number[],
+  buttonsSet: readonly Buttons[],
+  targetParity: readonly Joltage[],
   numPositions: number,
-): readonly (readonly number[])[] => {
-  const results: (readonly number[])[] = []
-  const numButtons = buttons.length
+): readonly Buttons[] => {
+  const results: Buttons[] = []
+  const numButtons = buttonsSet.length
 
   // Iterate through all 2^numButtons subsets
   for (let mask = 0; mask < (1 << numButtons); mask++) {
@@ -55,7 +56,7 @@ const findAllButtonSubsets = (
     for (let i = 0; i < numButtons; i++) {
       if (mask & (1 << i)) {
         selectedButtons.push(i)
-        for (const pos of buttons[i]!) {
+        for (const pos of buttonsSet[i]!) {
           pattern[pos] = (pattern[pos]! + 1) % 2
         }
       }
@@ -83,13 +84,13 @@ const findAllButtonSubsets = (
  * when pressing a specific set of buttons.
  */
 const computeContribution = (
-  buttons: readonly (readonly number[])[],
-  selectedButtonIndices: readonly number[],
+  buttonsSet: readonly Buttons[],
+  selectedButtonIndices: Buttons,
   numPositions: number,
 ): readonly number[] => {
   const contribution = new globalThis.Array<number>(numPositions).fill(0)
   for (const buttonIdx of selectedButtonIndices) {
-    for (const pos of buttons[buttonIdx]!) {
+    for (const pos of buttonsSet[buttonIdx]!) {
       contribution[pos]!++
     }
   }
@@ -97,29 +98,25 @@ const computeContribution = (
 }
 
 export const part2Decoder = <E, R>(
-  stream: Stream.Stream<{
-    targetState: string
-    buttons: readonly (readonly number[])[]
-    joltages: readonly number[]
-  }, E, R>,
+  stream: Stream.Stream<Line, E, R>,
 ): Effect.Effect<number, E, R> =>
   Stream.runFold(
     stream,
     Array.empty<number>(),
     (counts, { buttons, joltages }) => {
       const numPositions = joltages.length
-      const cache = new Map<string, number>()
+      const joltageCache = new Map<string, Joltage>()
 
-      const solve = (targetJoltages: readonly number[]): number => {
+      const solve = (targetJoltages: readonly Joltage[]): number => {
         // Base case: all zeros means we're done
         if (targetJoltages.every((j) => j === 0)) {
           return 0
         }
 
-        // Check cache
+        // Check cache for joltages we've already seen
         const key = targetJoltages.join(',')
-        if (cache.has(key)) {
-          return cache.get(key)!
+        if (joltageCache.has(key)) {
+          return joltageCache.get(key)!
         }
 
         // Compute parity pattern (odd = 1, even = 0)
@@ -129,7 +126,7 @@ export const part2Decoder = <E, R>(
         const validSubsets = findAllButtonSubsets(buttons, parityPattern, numPositions)
 
         if (validSubsets.length === 0) {
-          cache.set(key, INFINITY)
+          joltageCache.set(key, INFINITY)
           return INFINITY
         }
 
@@ -141,7 +138,7 @@ export const part2Decoder = <E, R>(
 
           // Compute remaining joltages after subtracting contribution
           let valid = true
-          const remaining: number[] = []
+          const remainingJoltage: Joltage[] = []
 
           for (let i = 0; i < numPositions; i++) {
             const rem = targetJoltages[i]! - contribution[i]!
@@ -159,19 +156,19 @@ export const part2Decoder = <E, R>(
               break
             }
 
-            remaining.push(rem / 2)
+            remainingJoltage.push(rem / 2)
           }
 
           if (!valid)
             continue
 
           // Recurse on the halved problem
-          const subResult = solve(remaining)
+          const subResult = solve(remainingJoltage)
           const totalPresses = 2 * subResult + subset.length
           minPresses = Math.min(minPresses, totalPresses)
         }
 
-        cache.set(key, minPresses)
+        joltageCache.set(key, minPresses)
         return minPresses
       }
 

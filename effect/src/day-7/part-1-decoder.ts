@@ -1,9 +1,11 @@
+import type { Line } from './schema.ts'
 import * as Array from 'effect/Array'
 import * as Effect from 'effect/Effect'
 import * as Stream from 'effect/Stream'
 
 /**
- * Part 1 general strategy: this is a tree traversal problem. We're basically just building a tree and
+ * Part 1 general strategy: Counting the number of splitter nodes that are visited by traversing the input graph.
+ * This is a tree traversal problem. We're basically just building a tree and
  * counting the nodes (which we can do while building it). We just need a simple tree data structure
  * to represent the tree, and a function to build the tree from the lines of the input (which is
  * sorta like a graph).
@@ -15,11 +17,11 @@ import * as Stream from 'effect/Stream'
  */
 
 export const part1Decoder = <E, R>(
-  stream: Stream.Stream<readonly string[], E, R>,
+  stream: Stream.Stream<Line, E, R>,
 ): Effect.Effect<number, E, R> =>
   Stream.runFold(
     stream,
-    Array.empty<readonly string[]>(),
+    Array.empty<Line>(),
     (acc, line) => {
       return Array.append(acc, line)
     },

@@ -1,5 +1,11 @@
 import * as Schema from 'effect/Schema'
 
+export const NodeSchema = Schema.String
+export const ConnectionsSchema = Schema.Array(Schema.String)
+
+export type Node = typeof NodeSchema.Type
+export type Connections = typeof ConnectionsSchema.Type
+
 export const AdjacencyListLineSchema = Schema.TemplateLiteralParser(
   Schema.String,
   ':',
@@ -7,8 +13,8 @@ export const AdjacencyListLineSchema = Schema.TemplateLiteralParser(
 ).pipe(
   Schema.transform(
     Schema.Struct({
-      node: Schema.String,
-      connections: Schema.Array(Schema.String),
+      node: NodeSchema,
+      connections: ConnectionsSchema,
     }),
     {
       decode: ([node, _, connections]) => ({
@@ -20,3 +26,5 @@ export const AdjacencyListLineSchema = Schema.TemplateLiteralParser(
     },
   ),
 )
+
+export type AdjacencyListLine = typeof AdjacencyListLineSchema.Type

@@ -9,23 +9,13 @@ import { streamDecodeText } from '../../lib/stream-decode-text.ts'
 import { streamStringRepartition } from '../../lib/stream-string-repartition.ts'
 import { part1Decoder } from './part-1-decoder.ts'
 import { part2Decoder } from './part-2-decoder.ts'
+import { LineSchema } from './schema.ts'
 
 const INPUT_FILE = 'input.txt'
 const INPUT_ENCODING = 'utf-8'
 const INPUT_SEPARATOR = '\n'
 const STREAM_COUNT = 2
 const BROADCAST_BUFFER = 1
-
-const LineSchema = Schema.String.pipe(
-  Schema.transform(
-    Schema.Array(Schema.String),
-    {
-      decode: (line) => line.split(''),
-      encode: (line) => line.join(''),
-      strict: true,
-    },
-  ),
-)
 
 const program = Effect.gen(function* () {
   const fs = yield* FileSystem.FileSystem

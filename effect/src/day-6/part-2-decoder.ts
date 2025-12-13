@@ -3,7 +3,9 @@ import * as Effect from 'effect/Effect'
 import * as Stream from 'effect/Stream'
 
 /**
- * Part 2 general strategy: parse the verbatim string columns into numbers, separate the numbers
+ * Part 2 general strategy: getting the product or sum of each group of numbers, where the numbers are written
+ * in vertical columns right-to-left.
+ * Parse the verbatim string columns into numbers, separate the numbers
  * into logical groups, then apply the operators as before. This time we will have to parse the
  * rows containing numbers while they are still strings to preserve the whitespace, but the row
  * of operators (the last row) can be split off and turned into an array as before. The groupings of

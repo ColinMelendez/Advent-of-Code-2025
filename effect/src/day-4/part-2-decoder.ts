@@ -1,3 +1,4 @@
+import type { Line } from './schema.ts'
 import * as Chunk from 'effect/Chunk'
 import * as Effect from 'effect/Effect'
 import * as Stream from 'effect/Stream'
@@ -27,7 +28,7 @@ const getSurroundingSpaces = (warehouseLayout: ('.' | '@' | 'x')[][], x: number,
 }
 
 export const part2Decoder = <E, R>(
-  stream: Stream.Stream<readonly ('.' | '@')[], E, R>,
+  stream: Stream.Stream<Line, E, R>,
 ): Effect.Effect<number, E, R> =>
   Effect.gen(function* () {
     const warehouseLayout = yield* Stream.runCollect(stream).pipe(

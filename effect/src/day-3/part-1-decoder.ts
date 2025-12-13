@@ -1,4 +1,5 @@
 import type * as Effect from 'effect/Effect'
+import type { Bank } from './schema.ts'
 import * as Stream from 'effect/Stream'
 
 /**
@@ -11,7 +12,7 @@ import * as Stream from 'effect/Stream'
  */
 
 export const part1Decoder = <E, R>(
-  stream: Stream.Stream<readonly number[], E, R>,
+  stream: Stream.Stream<Bank, E, R>,
 ): Effect.Effect<number, E, R> =>
   Stream.runFold(
     stream,

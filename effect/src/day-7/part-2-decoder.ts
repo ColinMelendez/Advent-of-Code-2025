@@ -1,16 +1,18 @@
+import type { Line } from './schema.ts'
 import * as Array from 'effect/Array'
 import * as Effect from 'effect/Effect'
 import * as Stream from 'effect/Stream'
 
 /**
- * Part 1 general strategy: This is almost the exact same as part 1, and the part 1 solution can
+ * Part 1 general strategy: Finding the total number of paths from the starting point (S) to the bottom of the graph.
+ * This is almost the exact same as part 1, and the part 1 solution can
  * basically just be reused. The only tweak is that we dont want to skip paths that cross the same
  * nodes as other paths (drop the visited Set), and we want to kno the total number of paths to the
  * bottom, which I think is just the number of nodes visited (including duplicates) pus 1?
  * Alternatively, the logic could be changed to count when we hit an undefined (end) row or node.
  *
  * Late realization: without caching the overlapping results, the complexity of the solution explodes
- * and literally takes too long to run. So a memoization function is required.
+ * and literally takes too long to run, so memoization is required.
  *
  */
 const cache = new Map<string, unknown>()
@@ -30,11 +32,11 @@ const memoize = <T extends (...args: any[]) => any>(fn: T): ((...args: Parameter
 }
 
 export const part2Decoder = <E, R>(
-  stream: Stream.Stream<readonly string[], E, R>,
+  stream: Stream.Stream<Line, E, R>,
 ): Effect.Effect<number, E, R> =>
   Stream.runFold(
     stream,
-    Array.empty<readonly string[]>(),
+    Array.empty<Line>(),
     (acc, line) => {
       return Array.append(acc, line)
     },
